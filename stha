@@ -3,227 +3,699 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Love Alarm Demo</title>
+<title>Love Alarm App Demo</title>
 <style>
-:root { --bg:#060c1f; --card:#111d3f; --accent:#ff4e92; --accent2:#6e8dff; --text:#f7f9ff; --muted:#9bb3d8; }
+:root {
+  --bg:#050b1a;
+  --panel:#111a33;
+  --surface:#16234f;
+  --primary:#ff4d91;
+  --accent:#6f8cff;
+  --text:#f4f7ff;
+  --muted:#9fb1cc;
+}
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(180deg,#061024 0%,#0a1438 100%);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh;}
+html,body{margin:0;height:100%;font-family:Inter,system-ui,Arial,sans-serif;background:linear-gradient(180deg,#08102a 0%,#0d163d 100%);color:var(--text)}
 button,input,textarea{font:inherit}
 button{cursor:pointer}
-.page{padding:18px;display:grid;grid-template-columns:280px 1fr;gap:18px;min-height:100vh}
-.panel{background:rgba(12,23,53,.95);border:1px solid rgba(255,255,255,.08);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:18px;}
-.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
-.header h1{font-size:1.4rem;margin:0}
-.status{display:inline-flex;gap:8px;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.08);font-size:.95rem}
-.status span{width:10px;height:10px;border-radius:50%;background:#34d399;display:inline-block}
-.nav button{width:100%;text-align:left;padding:14px 16px;background:transparent;border:none;border-radius:18px;color:var(--text);transition:background .2s ease}
-.nav button.active,.nav button:hover{background:rgba(255,255,255,.08)}
-.card{background:linear-gradient(180deg,#162b5a,#111d42);border-radius:28px;box-shadow:0 28px 60px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;gap:14px}
-.card img{width:100%;display:block}
-.card-body{padding:18px;display:flex;flex-direction:column;gap:10px}
-.card-body h2{margin:0;font-size:1.35rem}
-.tags{display:flex;flex-wrap:wrap;gap:10px}
-.tag{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-size:.88rem}
+.hidden{display:none}
+#app{min-height:100vh;display:flex;flex-direction:column}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid rgba(255,255,255,.08);backdrop-filter:blur(10px);}
+.title-group h1{font-size:1.3rem;margin:.2rem 0;letter-spacing:.02em}
+.title-group p{margin:0;color:var(--muted)}
+.main-grid{display:grid;grid-template-columns:280px 1fr;gap:18px;padding:18px;flex:1}
+.sidebar{background:rgba(11,24,58,.95);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:18px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo span{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ff4d91,#ff9fcb);font-weight:700;color:#fff}
+.nav button{width:100%;text-align:left;padding:14px 16px;border:none;border-radius:16px;color:var(--text);background:transparent;display:flex;justify-content:space-between;align-items:center}
+.nav button.active, .nav button:hover{background:rgba(255,255,255,.08)}
+.panel{background:rgba(11,24,58,.92);border:1px solid rgba(255,255,255,.08);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:18px;}
+.panel h2{margin:0;font-size:1.1rem}
+.quick-card{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.08);border-radius:20px;padding:16px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.quick-card strong{display:block}
 .actions{display:flex;gap:12px;flex-wrap:wrap}
-.btn{padding:12px 18px;border-radius:999px;border:none;font-weight:700;transition:transform .2s ease,background .2s ease}
+.btn{padding:12px 18px;border-radius:999px;border:none;font-weight:600;transition:transform .2s ease,background .2s ease}
 .btn:hover{transform:translateY(-1px)}
-.btn-primary{background:linear-gradient(135deg,var(--accent),#ff83bb);color:#fff}
+.btn-primary{background:linear-gradient(135deg,var(--primary),#ff83af);color:#fff}
 .btn-secondary{background:rgba(255,255,255,.08);color:var(--text)}
-.chat-grid{display:grid;grid-template-columns:260px 1fr;gap:18px}
-.chat-list{display:flex;flex-direction:column;gap:12px;}
-.chat-item{padding:14px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:12px;cursor:pointer}
-.chat-item.active{background:rgba(255,255,255,.12)}
-.chat-item img{width:48px;height:48px;border-radius:16px;object-fit:cover}
-.chat-window{display:flex;flex-direction:column;gap:12px;height:520px;}
-.chat-header{padding:16px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:12px}
-.chat-body{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
-.message{max-width:75%;padding:12px 14px;border-radius:18px;line-height:1.6;}
-.message.outgoing{align-self:flex-end;background:linear-gradient(135deg,var(--accent2),#8fa5ff);color:#fff}
-.message.incoming{align-self:flex-start;background:rgba(255,255,255,.08);color:var(--text)}
-.chat-input{display:flex;gap:12px;padding:16px;border-top:1px solid rgba(255,255,255,.08);}
-.chat-input textarea{flex:1;min-height:52px;border-radius:18px;padding:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.05);color:var(--text);resize:none}
-.profile-form{display:grid;gap:14px}
-.profile-form input, .profile-form textarea{width:100%;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--text)}
+.status-pill{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-size:.95rem}
+.status-dot{width:10px;height:10px;border-radius:50%;background:#34d399}
+.alert-card{background:linear-gradient(180deg,rgba(255,77,145,.12),rgba(255,77,145,0));border:1px solid rgba(255,77,145,.2);border-radius:20px;padding:18px}
+.alert-card p{margin:.5rem 0 0;color:var(--muted)}
+.drawer{display:grid;grid-template-columns:1fr 320px;gap:18px}
+.swipe-panel{position:relative;height:620px;display:grid;place-items:center}
+.card-stack{position:absolute;inset:0;display:grid;place-items:center}
+.card{width:100%;max-width:360px;min-height:520px;background:linear-gradient(180deg,#192d5f,#111c3f);border-radius:32px;box-shadow:0 28px 60px rgba(0,0,0,.35);padding:22px;display:flex;flex-direction:column;justify-content:flex-end;gap:16px;touch-action:none;user-select:none;transition:transform .2s ease,opacity .2s ease}
+.card img{width:100%;height:420px;object-fit:cover;border-radius:28px;box-shadow:0 20px 45px rgba(0,0,0,.35)}
+.card .meta{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.card .meta h3{margin:0;font-size:1.4rem}
+.card .meta small{color:var(--muted)}
+.card .tags{display:flex;flex-wrap:wrap;gap:10px}
+.tag{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-size:.88rem}
+.card-actions{display:flex;justify-content:center;gap:18px}
+.card-actions .btn-circle{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;border:none;font-size:1.35rem;color:#fff}
+.btn-circle.deny{background:rgba(255,87,127,.15)}
+.btn-circle.like{background:rgba(111,140,255,.22)}
+.suggestion-list{display:grid;gap:14px}
+.suggestion-item{padding:16px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:14px}
+.suggestion-item img{width:56px;height:56px;border-radius:18px;object-fit:cover}
+.suggestion-item div{flex:1}
+.chat-grid{display:grid;grid-template-columns:280px 1fr;gap:18px}
+.chat-list{display:flex;flex-direction:column;gap:12px}
+.chat-item{padding:14px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);display:flex;gap:12px;cursor:pointer}
+.chat-item.active{background:rgba(255,255,255,.1)}
+.chat-item img{width:48px;height:48px;border-radius:14px;object-fit:cover}
+.chat-main{display:flex;flex-direction:column;height:620px;border-radius:24px;overflow:hidden;background:rgba(17,28,52,.95);border:1px solid rgba(255,255,255,.08)}
+.chat-header{padding:18px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:12px}
+.chat-header img{width:48px;height:48px;border-radius:14px;object-fit:cover}
+.chat-body{flex:1;padding:18px;display:flex;flex-direction:column;gap:14px;overflow:auto}
+.message{max-width:75%;padding:12px 14px;border-radius:18px;line-height:1.5;}
+.message.outgoing{align-self:flex-end;background:linear-gradient(135deg,#6f8cff,#96a6ff);color:#fff}
+.message.incoming{align-self:flex-start;background:rgba(255,255,255,.08);color:#f4f7ff}
+.chat-input{padding:16px;border-top:1px solid rgba(255,255,255,.08);display:flex;gap:12px}
+.chat-input textarea{flex:1;min-height:50px;border-radius:18px;padding:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);color:var(--text);resize:none}
+.chat-input button{min-width:120px}
+.profile-form{display:grid;gap:16px}
+.profile-form input, .profile-form textarea{width:100%;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--text)}
 .profile-preview{display:grid;grid-template-columns:90px 1fr;gap:14px;align-items:center}
-.profile-preview img{width:90px;height:90px;border-radius:22px;object-fit:cover}
-.login-panel{position:fixed;inset:0;background:rgba(1,9,23,.95);display:grid;place-items:center;padding:20px;z-index:10}
-.auth-card{background:rgba(12,23,53,.98);border:1px solid rgba(255,255,255,.08);border-radius:28px;padding:28px;width:100%;max-width:420px;}
+.profile-preview img{width:90px;height:90px;border-radius:22px;object-fit:cover;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.instruction{font-size:.95rem;color:var(--muted)}
+.login-panel{position:fixed;inset:0;background:rgba(3,10,28,.95);display:grid;place-items:center;padding:20px;z-index:20}
+.auth-card{background:rgba(11,24,58,.98);border:1px solid rgba(255,255,255,.08);border-radius:28px;padding:28px;max-width:420px;width:100%;box-shadow:0 32px 80px rgba(0,0,0,.45)}
 .auth-card h2{margin:0 0 10px}
 .auth-card .small{color:var(--muted);margin-bottom:18px}
-.auth-actions{display:grid;gap:12px}
-.auth-actions button{width:100%}
-@media(max-width:980px){.page{grid-template-columns:1fr}.chat-grid{grid-template-columns:1fr}.profile-form input, .profile-form textarea{font-size:.95rem}}
+.auth-card input{width:100%;margin-bottom:14px;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--text)}
+.auth-actions{display:flex;gap:12px;flex-wrap:wrap}
+.auth-actions button{flex:1;padding:12px 18px;border-radius:999px;border:none}
+.switch-mode{background:transparent;border:none;color:var(--accent);cursor:pointer;text-decoration:underline;padding:0}
+.notice{font-size:.95rem;color:var(--muted)}
+.status-list{display:grid;gap:12px}
+.status-item{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06)}
+.status-item img{width:50px;height:50px;border-radius:16px;object-fit:cover}
+@media(max-width:1080px){.main-grid{grid-template-columns:1fr}.sidebar{order:2}.content{order:1}.drawer{grid-template-columns:1fr}.chat-grid{grid-template-columns:1fr}.panel{min-height:auto}}
 </style>
 </head>
 <body>
-<div class="login-panel" id="authModal">
-  <div class="auth-card">
-    <h2 id="authTitle">Welcome to Love Alarm</h2>
-    <p class="small">Login with email or create a demo account.</p>
-    <input id="authName" type="text" placeholder="Full name" class="hidden">
-    <input id="authEmail" type="email" placeholder="Email address">
-    <input id="authPassword" type="password" placeholder="Password">
-    <div class="auth-actions">
-      <button class="btn btn-primary" id="authSubmit">Login</button>
-      <button class="btn btn-secondary" id="googleLogin">Continue with Google</button>
+<div id="app">
+  <div class="topbar">
+    <div class="title-group">
+      <h1>Love Alarm</h1>
+      <p>Your romantic match launcher.</p>
     </div>
-    <p class="small" id="authSwitchText">New here? <button class="btn btn-secondary" id="switchToSignup">Create account</button></p>
+    <div class="status-pill" id="onlineStatus"><span class="status-dot"></span>Online</div>
   </div>
-</div>
-<div class="page" id="app">
-  <div class="panel">
-    <div class="header">
-      <div>
-        <h1>Love Alarm</h1>
-        <p class="small">Swipe, match, chat, and trigger alarms in a single-page demo.</p>
+  <div class="main-grid">
+    <aside class="sidebar">
+      <div class="logo"><span>💖</span><div><strong>Love Alarm</strong><div class="notice">Drama-inspired romance app</div></div></div>
+      <div class="nav">
+        <button data-screen="home" class="active">Home</button>
+        <button data-screen="match">Matches</button>
+        <button data-screen="chat">Chat</button>
+        <button data-screen="profile">Profile</button>
+        <button id="logoutBtn">Logout</button>
       </div>
-      <div class="status"><span></span><span id="statusText">Online</span></div>
-    </div>
-    <div class="nav">
-      <button class="active" data-view="home">Home</button>
-      <button data-view="matches">Matches</button>
-      <button data-view="chat">Chat</button>
-      <button data-view="profile">Profile</button>
-      <button id="logoutBtn">Logout</button>
-    </div>
-    <div class="panel">
-      <h2>Alarm Dashboard</h2>
-      <div class="actions">
-        <button class="btn btn-primary" id="alarmToggle">Activate Alarm</button>
-        <button class="btn btn-secondary" id="triggerAlarm">Trigger Alarm</button>
+      <div class="panel">
+        <h2>Online Users</h2>
+        <div id="onlineUsers" class="status-list"></div>
       </div>
-      <div id="alertFeed"></div>
-    </div>
-  </div>
-  <div class="panel" id="homeView">
-    <div class="card">
-      <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=80" alt="Love Alarm" />
-      <div class="card-body">
-        <h2>Welcome</h2>
-        <p class="small">This app simulates Love Alarm features with a swipable match deck and chat system.</p>
-        <div class="tags"><span class="tag">Live Chat</span><span class="tag">Swipe UI</span><span class="tag">AI Match</span></div>
+      <div class="panel">
+        <h2>Nearby Friends (≤ 800 m)</h2>
+        <input id="friendSearchInput" type="text" placeholder="Search friends by name..." style="width:100%;padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--text);margin-bottom:12px">
+        <div id="nearbyFriends" class="status-list"></div>
       </div>
-    </div>
-    <div class="panel">
-      <h2>Match Suggestions</h2>
-      <div id="suggestions"></div>
-    </div>
-  </div>
-  <div class="panel hidden" id="matchesView">
-    <div class="card">
-      <div class="card-body">
-        <h2>Swipe Cards</h2>
-        <p class="small">Drag or use buttons to like or skip profiles.</p>
-      </div>
-    </div>
-    <div id="cardStack"></div>
-    <div class="actions">
-      <button class="btn btn-secondary" id="skipBtn">Skip</button>
-      <button class="btn btn-primary" id="likeBtn">Like</button>
-    </div>
-  </div>
-  <div class="panel hidden" id="chatView">
-    <h2>Chat</h2>
-    <div class="chat-grid">
-      <div class="chat-list" id="matchList"></div>
-      <div class="chat-window hidden" id="chatWindow">
-        <div class="chat-header" id="chatHeader"></div>
-        <div class="chat-body" id="chatBody"></div>
-        <div class="chat-input">
-          <textarea id="chatInput" placeholder="Send a message..."></textarea>
-          <button class="btn btn-primary" id="sendBtn">Send</button>
+    </aside>
+    <section class="content">
+      <div id="home" class="panel screen">
+        <div class="quick-card">
+          <div>
+            <strong>Alarm Status</strong>
+            <p class="instruction">Switch your love alarm on to receive playful alerts.</p>
+          </div>
+          <button class="btn btn-primary" id="alarmToggle">Activate</button>
+        </div>
+        <div class="actions">
+          <button class="btn btn-secondary" id="triggerAlarm">Trigger Alarm</button>
+          <button class="btn btn-secondary" id="openMatch">Explore Matches</button>
+        </div>
+        <div class="alert-card">
+          <h2>Recent Alerts</h2>
+          <div id="alerts"></div>
+        </div>
+        <div class="panel">
+          <h2>Match Suggestions</h2>
+          <div id="aiSuggestions" class="suggestion-list"></div>
         </div>
       </div>
-      <div class="panel" id="chatEmpty">
-        <p class="small">Select a matched profile to start chatting.</p>
+      <div id="match" class="panel screen hidden">
+        <div class="drawer">
+          <div class="swipe-panel">
+            <div class="card-stack" id="cardStack"></div>
+          </div>
+          <div class="panel">
+            <h2>AI Match Score</h2>
+            <div id="scoreCard" class="suggestion-list"></div>
+            <div class="suggestion-list" id="matchSummary"></div>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-circle deny" id="denyBtn">✕</button>
+          <button class="btn-circle like" id="likeBtn">♥</button>
+        </div>
       </div>
-    </div>
-  </div>
-  <div class="panel hidden" id="profileView">
-    <h2>Profile</h2>
-    <div class="profile-preview">
-      <img id="profileAvatar" src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=80" alt="Profile" />
-      <div>
-        <strong id="profileName">Guest</strong>
-        <p class="small" id="profileEmail">guest@example.com</p>
+      <div id="chat" class="panel screen hidden">
+        <div class="chat-grid">
+          <div class="panel chat-list" id="matchList"></div>
+          <div class="chat-main hidden" id="chatWindow">
+            <div class="chat-header" id="chatHeader">
+              <div style="display:flex;align-items:center;gap:12px;width:100%">
+                <img id="chatHeaderImg" src="" alt="Profile" style="width:48px;height:48px;border-radius:14px;object-fit:cover">
+                <div style="flex:1">
+                  <strong id="chatHeaderName"></strong>
+                  <small id="chatHeaderStatus"></small>
+                </div>
+                <button class="btn btn-primary" id="videoCallBtn" style="padding:8px 12px;font-size:0.9rem">📹 Call</button>
+              </div>
+            </div>
+            <div class="chat-body" id="chatBody"></div>
+            <div class="chat-input">
+              <textarea id="chatInput" placeholder="Send a message..."></textarea>
+              <button class="btn btn-primary" id="sendMessageBtn">Send</button>
+            </div>
+          </div>
+          <div class="panel" id="emptyChat">
+            <h2>No conversation selected</h2>
+            <p class="instruction">Select a match to start chatting and create your own Love Alarm story.</p>
+          </div>
+        </div>
       </div>
-    </div>
-    <div class="profile-form">
-      <label>Name</label>
-      <input id="nameInput" placeholder="Name" />
-      <label>Bio</label>
-      <textarea id="bioInput" rows="4" placeholder="Romantic bio"></textarea>
-      <label>Interests</label>
-      <input id="interestsInput" placeholder="Drama, music, travel" />
-      <button class="btn btn-primary" id="saveProfileBtn">Save Profile</button>
-    </div>
+      <div id="videoCall" class="panel screen hidden">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:20px;height:600px;justify-content:center">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;max-width:800px;flex:1">
+            <div style="background:#000;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden">
+              <video id="localVideo" style="width:100%;height:100%;object-fit:cover" muted></video>
+              <div style="position:absolute;bottom:10px;left:10px;color:#fff;font-size:0.9rem">You</div>
+            </div>
+            <div style="background:#000;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;overflow:hidden">
+              <video id="remoteVideo" style="width:100%;height:100%;object-fit:cover"></video>
+              <div style="position:absolute;bottom:10px;left:10px;color:#fff;font-size:0.9rem" id="remoteName">Friend</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px">
+            <button class="btn btn-secondary" id="muteBtn">🔊 Mute</button>
+            <button class="btn btn-primary" id="endCallBtn">📵 End Call</button>
+            <button class="btn btn-secondary" id="toggleCameraBtn">📷 Camera Off</button>
+          </div>
+          <div id="callStatus" style="color:var(--muted);font-size:0.9rem">Connecting...</div>
+        </div>
+      </div>
+      <div id="profile" class="panel screen hidden">
+        <div class="profile-form">
+          <div class="profile-preview">
+            <img id="profilePhoto" src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=80" alt="Profile photo">
+            <div>
+              <strong id="profileName">Guest</strong>
+              <div class="instruction" id="profileEmail">No email</div>
+            </div>
+          </div>
+          <label>Upload Profile Picture</label>
+          <input type="file" id="photoUpload" accept="image/*">
+          <label>Name</label>
+          <input type="text" id="nameInput" placeholder="Your name">
+          <label>Bio</label>
+          <textarea id="bioInput" rows="4" placeholder="Write a romantic bio..."></textarea>
+          <label>Interests (comma separated)</label>
+          <input type="text" id="interestsInput" placeholder="K-drama, books, travel">
+          <label style="display:flex;align-items:center;gap:10px;margin-top:10px">
+            <input type="checkbox" id="locationSharingToggle" style="width:18px;height:18px;cursor:pointer">
+            <span>Share my location with nearby friends</span>
+          </label>
+          <button class="btn btn-primary" id="saveProfileBtn">Save Profile</button>
+          <hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:20px 0">
+          <h2>Friends Management</h2>
+          <div style="display:flex;gap:12px;margin-bottom:12px">
+            <input type="text" id="addFriendInput" placeholder="Enter friend's name" style="flex:1;padding:12px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:var(--text)">
+            <button class="btn btn-primary" id="searchFriendBtn">Add</button>
+          </div>
+          <h3>My Friends</h3>
+          <div id="friendsList" class="status-list"></div>
+          <div id="noFriendsMsg" class="instruction">No friends yet. Search by name to add friends!</div>
+          <hr style="border:none;border-top:1px solid rgba(255,255,255,.1);margin:20px 0">
+          <h2>Friends on Map</h2>
+          <button class="btn btn-primary" id="openMapBtn" style="width:100%;margin-bottom:12px">🗺️ View Friends on Map</button>
+          <div id="mapContainer" style="width:100%;height:400px;border-radius:20px;background:#000;display:none;position:relative" >
+            <div id="simpleMap" style="width:100%;height:100%;position:relative;border-radius:20px;overflow:hidden"></div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 </div>
 <script>
-const STORAGE_KEY='ugLoveAlarm';
-const profiles=[
-  {id:'talia',name:'Talia',photo:'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=500&q=80',bio:'Moonlight café dreamer.',interests:['Romance','Travel','Drama'],online:true,swipes:{},matches:[]},
-  {id:'jiwoo',name:'Jiwoo',photo:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=500&q=80',bio:'Latte artist and playlist maker.',interests:['Coffee','Music','Art'],online:true,swipes:{},matches:[]},
-  {id:'mina',name:'Mina',photo:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=80',bio:'Night walk storyteller.',interests:['Books','Film','Poetry'],online:false,swipes:{},matches:[]}
+const STORAGE_KEY = 'loveAlarmDemoState';
+const defaultProfiles = [
+  {id:'talia',name:'Talia',email:'talia@example.com',bio:'Dreamy storyteller who loves moonlit cafés.',photo:'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=500&q=80',interests:['Drama','Romance','Travel'],online:true,swipes:{},matches:[]},
+  {id:'jiwoo',name:'Jiwoo',email:'jiwoo@example.com',bio:'K-drama fan and latte artist.',photo:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=500&q=80',interests:['Art','Coffee','Music'],online:true,swipes:{},matches:[]},
+  {id:'mina',name:'Mina',email:'mina@example.com',bio:'Living for romantic notifications and midnight walks.',photo:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=80',interests:['Books','Poetry','Film'],online:false,swipes:{},matches:[]},
+  {id:'sora',name:'Sora',email:'sora@example.com',bio:'Friendly, curious, and always ready for adventure.',photo:'https://images.unsplash.com/photo-1508214751196-bcfd4ca60f91?auto=format&fit=crop&w=500&q=80',interests:['Hiking','Games','Movies'],online:true,swipes:{},matches:[]},
+  {id:'dara',name:'Dara',email:'dara@example.com',bio:'Romantic at heart with a love for playlists.',photo:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=80',interests:['Music','Dance','Travel'],online:false,swipes:{},matches:[]}
 ];
-let state=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null')||{users:[...profiles],current:null,chats:{},alarm:false,notifications:[]};
-let activeProfile=null; let activeChat=null;
-const authModal=document.getElementById('authModal');
-const authName=document.getElementById('authName');
-const authEmail=document.getElementById('authEmail');
-const authPassword=document.getElementById('authPassword');
-const authSubmit=document.getElementById('authSubmit');
-const switchBtn=document.getElementById('switchToSignup');
-const statusText=document.getElementById('statusText');
-const alertFeed=document.getElementById('alertFeed');
-const suggestions=document.getElementById('suggestions');
-const cardStack=document.getElementById('cardStack');
-const matchList=document.getElementById('matchList');
-const chatWindow=document.getElementById('chatWindow');
-const chatHeader=document.getElementById('chatHeader');
-const chatBody=document.getElementById('chatBody');
-const chatEmpty=document.getElementById('chatEmpty');
-const chatInput=document.getElementById('chatInput');
-const profileAvatar=document.getElementById('profileAvatar');
-const profileName=document.getElementById('profileName');
-const profileEmail=document.getElementById('profileEmail');
-const nameInput=document.getElementById('nameInput');
-const bioInput=document.getElementById('bioInput');
-const interestsInput=document.getElementById('interestsInput');
-const views={home:document.getElementById('homeView'),matches:document.getElementById('matchesView'),chat:document.getElementById('chatView'),profile:document.getElementById('profileView')};
-const navButtons=document.querySelectorAll('.nav button[data-view]');
-function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
-function updateStatus(){document.querySelectorAll('.status span')[0].style.background=state.alarm?'#34d399':'#ff577f';statusText.textContent=state.alarm?'Online':'Offline';}
-function setView(name){Object.values(views).forEach(v=>v.classList.toggle('hidden',v.id!==name+'View'));navButtons.forEach(btn=>btn.classList.toggle('active',btn.dataset.view===name));if(name==='chat'){renderMatches()} }
-function renderAlerts(){alertFeed.innerHTML='';const notes=state.notifications.slice(-4).reverse();if(!notes.length){alertFeed.innerHTML='<p class="small">No alerts yet. Wake the alarm by matching profiles.</p>';return;}notes.forEach(n=>{const item=document.createElement('div');item.innerHTML=`<strong>${n.title}</strong><p class="small">${n.message}</p>`;alertFeed.appendChild(item);});}
-function aiMatches(){const user=state.current; if(!user) return[];return state.users.filter(p=>p.id!==user.id && !user.swipes[p.id]).map(p=>({...p,score:p.interests.filter(i=>user.interests.includes(i)).length})).sort((a,b)=>b.score-a.score).slice(0,3);}
-function renderSuggestions(){suggestions.innerHTML='';aiMatches().forEach(p=>{const item=document.createElement('div');item.className='card-body';item.innerHTML=`<strong>${p.name}</strong><p class="small">${p.bio}</p><div class="tags">${p.interests.map(i=>`<span class="tag">${i}</span>`).join('')}</div>`;suggestions.appendChild(item);});}
-function renderCards(){cardStack.innerHTML='';const user=state.current; if(!user) return;const deck=state.users.filter(p=>p.id!==user.id && !user.swipes[p.id]).slice(0,3).reverse(); if(!deck.length){cardStack.innerHTML='<div class="card"><div class="card-body"><h2>No profiles left</h2><p class="small">Update interests to refresh your deck.</p></div></div>';return;}deck.forEach(p=>{const card=document.createElement('div');card.className='card';card.dataset.id=p.id;card.innerHTML=`<img src="${p.photo}" alt="${p.name}"/><div class="card-body"><h2>${p.name}</h2><p class="small">${p.bio}</p><div class="tags">${p.interests.map(i=>`<span class="tag">${i}</span>`).join('')}</div></div>`;cardStack.appendChild(card);enableDrag(card);});}
-function enableDrag(card){let startX=0,startY=0,drag=false;const threshold=100;const move=e=>{if(!drag) return;const x=e.touches?e.touches[0].clientX:e.clientX;const y=e.touches?e.touches[0].clientY:e.clientY;const dx=x-startX;card.style.transform=`translate(${dx}px,${y-startY}px) rotate(${dx/15}deg)`;};const end=()=>{if(!drag) return;drag=false;const transform=card.style.transform;const dx=parseInt(transform.replace(/[^\-0-9]/g,''))||0;card.style.transition='transform .2s ease';if(Math.abs(dx)>threshold){swipe(card.dataset.id,dx>0);} else {card.style.transform='';setTimeout(()=>card.style.transition='',200);}document.removeEventListener('mousemove',move);document.removeEventListener('mouseup',end);document.removeEventListener('touchmove',move);document.removeEventListener('touchend',end);};card.addEventListener('mousedown',e=>{drag=true;startX=e.clientX;startY=e.clientY;});card.addEventListener('touchstart',e=>{drag=true;startX=e.touches[0].clientX;startY=e.touches[0].clientY;});document.addEventListener('mousemove',move);document.addEventListener('mouseup',end);document.addEventListener('touchmove',move);document.addEventListener('touchend',end);}
-function swipe(id,like){const user=state.current;const target=state.users.find(p=>p.id===id);user.swipes[id]=like; if(like && target.swipes[user.id]){user.matches.push(id);target.matches.push(user.id);state.notifications.push({title:'Love Alarm!',message:`${target.name} matched with you!`});}save();renderCards();renderMatches();renderAlerts();}
-function renderMatches(){matchList.innerHTML='';const user=state.current; if(!user) return; if(!user.matches.length){matchList.innerHTML='<p class="small">No matches yet.</p>';return;}user.matches.forEach(id=>{const match=state.users.find(p=>p.id===id);const item=document.createElement('div');item.className='chat-item'+(activeChat===id?' active':'');item.innerHTML=`<img src="${match.photo}" alt="${match.name}"/><div><strong>${match.name}</strong><p class="small">${match.bio}</p></div>`;item.onclick=()=>openChat(id);matchList.appendChild(item);});}
-function openChat(id){activeChat=id;const match=state.users.find(p=>p.id===id);chatWindow.classList.remove('hidden');chatEmpty.classList.add('hidden');chatHeader.innerHTML=`<img src="${match.photo}" alt="${match.name}"/><div><strong>${match.name}</strong><p class="small">${match.online?'Online':'Offline'}</p></div>`;renderMessages();}
-function renderMessages(){const key=[state.current.id,activeChat].sort().join('-');const messages=state.chats[key]||[];chatBody.innerHTML='';messages.forEach(m=>{const msg=document.createElement('div');msg.className='message '+(m.sender===state.current.id?'outgoing':'incoming');msg.textContent=m.text;chatBody.appendChild(msg);});chatBody.scrollTop=chatBody.scrollHeight;}
-function sendMessage(){const text=chatInput.value.trim();if(!text||!activeChat) return;const key=[state.current.id,activeChat].sort().join('-');state.chats[key]=state.chats[key]||[];state.chats[key].push({sender:state.current.id,text});save();chatInput.value='';renderMessages();}
-function renderProfile(){profileAvatar.src=state.current.photo;profileName.textContent=state.current.name;profileEmail.textContent=`${state.current.email}`;nameInput.value=state.current.name;bioInput.value=state.current.bio;interestsInput.value=state.current.interests.join(', ');} 
-function saveProfile(){state.current.name=nameInput.value||state.current.name;state.current.bio=bioInput.value||state.current.bio;state.current.interests=interestsInput.value.split(',').map(s=>s.trim()).filter(Boolean);save();renderProfile();renderSuggestions();}
-function toggleAlarm(){state.alarm=!state.alarm;save();updateStatus();renderAlerts();}
-function triggerAlarm(){if(!state.alarm){state.notifications.push({title:'Alarm Off',message:'Turn on the alarm to receive fun alerts.'});} else {const matches=state.current.matches.map(id=>state.users.find(p=>p.id===id));const pick=matches.length?matches[Math.floor(Math.random()*matches.length)]:null;state.notifications.push({title:'Love Alarm!',message:pick?`${pick.name} is thinking of you.`:'No one has rung your alarm yet.'});}save();renderAlerts();}
-function login(email,password,name,signup){if(signup){if(state.users.some(u=>u.email===email)) return false;const id=email.split('@')[0]+Math.floor(Math.random()*1000);const user={id,name,email,photo:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=80',bio:'Romantic journey starter.',interests:['Drama','Music'],online:true,swipes:{},matches:[],password};state.users.push(user);state.current=user;save();return true;} const user=state.users.find(u=>u.email===email&&u.password===password);if(user){state.current=user;save();return true;} return false;}
-function showAuth(signup=false){authModal.style.display='grid';authName.classList.toggle('hidden',!signup);authSubmit.textContent=signup?'Sign Up':'Login';switchBtn.textContent=signup?'Back to login':'Create account';}
-function hideAuth(){authModal.style.display='none';}
-authSubmit.onclick=()=>{const email=authEmail.value.trim();const password=authPassword.value.trim();const name=authName.value.trim();if(!login(email,password,name,authName.classList.contains('hidden')===false)){alert('Login failed or email exists.');return;}hideAuth();initialize();};
-switchBtn.onclick=()=>{const signup=authName.classList.contains('hidden');showAuth(signup);};
-document.getElementById('logoutBtn').onclick=()=>{state.current=null;save();showAuth(false);};
-document.getElementById('alarmToggle').onclick=toggleAlarm;
-document.getElementById('triggerAlarm').onclick=triggerAlarm;
-document.getElementById('skipBtn').onclick=()=>{const card=document.querySelector('#cardStack .card:last-child');if(card)swipe(card.dataset.id,false);};
-document.getElementById('likeBtn').onclick=()=>{const card=document.querySelector('#cardStack .card:last-child');if(card)swipe(card.dataset.id,true);};
-document.getElementById('sendBtn').onclick=sendMessage;
-document.querySelectorAll('.nav button[data-view]').forEach(btn=>btn.onclick=()=>setView(btn.dataset.view));
-document.getElementById('saveProfileBtn').onclick=saveProfile;
-function initialize(){if(!state.current){showAuth(false);return;}hideAuth();updateStatus();renderAlerts();renderSuggestions();renderCards();renderProfile();renderMatches();setView('home');}
-initialize();
+let state = loadState();
+let currentUser = null;
+let activeMatchId = null;
+let ws = null;
+let wsConnected = false;
+// E2E crypto state
+state._pubKeys = state._pubKeys || {}; // id -> base64 publicKey
+state._derivedKeys = state._derivedKeys || {}; // id -> CryptoKey (AES-GCM)
+let ecdhKeyPair = null; // {publicKey, privateKey}
+// Real location tracking
+state._locations = state._locations || {}; // id -> {lat, lon}
+let locationShareInterval = null;
+function loadState(){
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if(stored){
+    try{return JSON.parse(stored);}catch(e){}
+  }
+  return {users:[...defaultProfiles],currentUserId:null,chats:{},notifications:[],alarmActive:false};
+}
+function saveState(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+function setCurrentUser(userId){state.currentUserId=userId;saveState();currentUser=getCurrentUser();}
+function getCurrentUser(){return state.users.find(u=>u.id===state.currentUserId)||null;}
+function switchScreen(screen){document.querySelectorAll('.nav button').forEach(btn=>btn.classList.toggle('active',btn.dataset.screen===screen));document.querySelectorAll('.screen').forEach(sec=>sec.classList.toggle('hidden',sec.id!==screen));if(screen==='chat'){renderChatList();} if(screen==='profile'){renderProfileForm();}}
+function renderOnlineUsers(){const container=document.getElementById('onlineUsers');container.innerHTML='';state.users.slice(0,5).forEach(u=>{const item=document.createElement('div');item.className='status-item';item.innerHTML=`<img src="${u.photo}" alt="${u.name}"><div><strong>${u.name}</strong><small>${u.online? 'Online now':'Away'}</small></div>`;container.appendChild(item);});}
+function renderAlerts(){const list=document.getElementById('alerts');list.innerHTML='';const recent=state.notifications.slice(-4).reverse();if(!recent.length){list.innerHTML='<p class="instruction">No activity yet. Start swiping to wake the alarm.</p>';return;}recent.forEach(note=>{const el=document.createElement('div');el.style.margin='12px 0';el.innerHTML=`<strong>${note.title}</strong><p class="instruction">${note.detail}</p>`;list.appendChild(el);});}
+function renderSuggestions(){const target=document.getElementById('aiSuggestions');target.innerHTML='';const user=getCurrentUser();if(!user)return;const candidates=state.users.filter(u=>u.id!==user.id && !user.matches.includes(u.id));const scored=candidates.map(candidate=>{const overlap=candidate.interests.filter(i=>user.interests.includes(i)).length;return {...candidate,score:overlap*15 + (candidate.online?6:0)}}).sort((a,b)=>b.score-a.score).slice(0,3);scored.forEach(c=>{const item=document.createElement('div');item.className='suggestion-item';item.innerHTML=`<img src="${c.photo}" alt="${c.name}"><div><strong>${c.name}</strong><small>${c.bio}</small></div><span>${c.score}❤️</span>`;target.appendChild(item);});}
+function renderHome(){renderAlerts();renderSuggestions();document.getElementById('alarmToggle').textContent=state.alarmActive? 'Alarm ON':'Activate';document.getElementById('onlineStatus').querySelector('.status-dot').style.background=state.alarmActive?'#34d399':'#ff577f';}
+function renderProfileForm(){const user=getCurrentUser();if(!user)return;document.getElementById('profilePhoto').src=user.photo;document.getElementById('profileName').textContent=user.name;document.getElementById('profileEmail').textContent=user.email;document.getElementById('nameInput').value=user.name;document.getElementById('bioInput').value=user.bio;document.getElementById('interestsInput').value=user.interests.join(', ');document.getElementById('locationSharingToggle').checked=user.locationSharing || false;renderFriendsList();} 
+// Simple username-only flow and nearby-friends helpers
+function ensureUsername(){let savedName = localStorage.getItem('loveAlarmUsername');if(!savedName){savedName = prompt('Enter your display name for Love Alarm:','Guest') || 'Guest';localStorage.setItem('loveAlarmUsername',savedName);}let me = state.users.find(u=>u.id==='me');if(!me){me={id:'me',name:savedName,email:'',bio:'',photo:'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=200&q=80',interests:[],online:true,swipes:{},matches:[],friends:[],locationSharing:false};state.users.unshift(me);}else{me.name=savedName;me.friends = me.friends || [];me.locationSharing = me.locationSharing || false;}state.currentUserId='me';saveState();currentUser=getCurrentUser();renderProfileForm();renderOnlineUsers();renderHome();}
+
+
+function hashToRandom(seed){let h=2166136261>>>0;for(let i=0;i<seed.length;i++){h=(h^seed.charCodeAt(i))*16777619>>>0;}return (h%100000)/100000;}
+
+function destinationPoint(lat,lon,bearingDeg,distMeters){const R=6371000;const brng=bearingDeg*Math.PI/180;const d=distMeters;const lat1=lat*Math.PI/180;const lon1=lon*Math.PI/180;const lat2=Math.asin(Math.sin(lat1)*Math.cos(d/R)+Math.cos(lat1)*Math.sin(d/R)*Math.cos(brng));const lon2=lon1+Math.atan2(Math.sin(brng)*Math.sin(d/R)*Math.cos(lat1),Math.cos(d/R)-Math.sin(lat1)*Math.sin(lat2));return {lat:lat2*180/Math.PI,lon:lon2*180/Math.PI};}
+
+function haversineDistance(aLat,aLon,bLat,bLon){const R=6371000;const toRad=Math.PI/180;const dLat=(bLat-aLat)*toRad;const dLon=(bLon-aLon)*toRad;const la=aLat*toRad, lb=bLat*toRad;const sinDlat=Math.sin(dLat/2);const sinDlon=Math.sin(dLon/2);const aa=sinDlat*sinDlat + Math.cos(la)*Math.cos(lb)*sinDlon*sinDlon;const c=2*Math.atan2(Math.sqrt(aa),Math.sqrt(1-aa));return R*c;}
+
+function placeProfilesNearUser(userLat,userLon){state.users.forEach(u=>{if(u.id==='me')return;const seed=u.id;const r=hashToRandom(seed);const maxDist=2000;const dist=Math.round(r*maxDist);const bearing=Math.round(r*360);const pt=destinationPoint(userLat,userLon,bearing,dist);u.lat=pt.lat;u.lon=pt.lon;u.__distance = Math.round(haversineDistance(userLat,userLon,u.lat,u.lon));});}
+
+function renderNearbyFriends(){const container=document.getElementById('nearbyFriends');container.innerHTML='';const user=getCurrentUser();const query=(document.getElementById('friendSearchInput')?.value||'').trim().toLowerCase();if(!user || user.lat===undefined){container.innerHTML='<p class="instruction">Allow location to see nearby friends.</p>';return;}if(!user.locationSharing){container.innerHTML='<p class="instruction">Enable location sharing in Profile to see nearby friends.</p>';return;}let nearby=state.users.filter(u=>u.id!=='me' && typeof u.__distance==='number' && u.__distance<=800 && u.online && u.locationSharing);if(query){nearby=nearby.filter(u=>u.name.toLowerCase().includes(query));}nearby.sort((a,b)=>a.__distance-b.__distance);if(!nearby.length){container.innerHTML=`<p class="instruction">No friends found${query? ' matching "'+query+'"':' within 800 meters'}.</p>`;return;}nearby.forEach(u=>{const item=document.createElement('div');item.className='status-item';const isFriend = (user.friends || []).includes(u.id);item.innerHTML=`<img src="${u.photo}" alt="${u.name}"><div><strong>${u.name}</strong><small>${u.__distance} m away</small></div><div style="margin-left:auto">${isFriend?'<span class="status-pill">Friend</span>' : `<button class="btn btn-primary" data-friend-id="${u.id}">Add Friend</button>`}</div>`;container.appendChild(item);});
+  // attach click handlers for add friend buttons
+  container.querySelectorAll('button[data-friend-id]').forEach(btn=>{btn.addEventListener('click',e=>{const id = btn.dataset.friendId; addFriend(id);});});
+}
+
+function addFriend(friendId){const user = getCurrentUser();if(!user)return;user.friends = user.friends || [];if(user.friends.includes(friendId))return;user.friends.push(friendId);saveState();state.notifications.push({title:'New Friend',detail:`You added ${state.users.find(u=>u.id===friendId).name} as a friend.`});renderNearbyFriends();renderProfileForm();}
+
+function getLocationAndPlaceProfiles(){if(!navigator.geolocation){const fallbackLat=37.5665, fallbackLon=126.9780;placeProfilesNearUser(fallbackLat,fallbackLon);state.users.forEach(u=>u.online = u.online===undefined?true:u.online);renderNearbyFriends();renderOnlineUsers();saveState();return;}navigator.geolocation.getCurrentPosition(pos=>{const lat=pos.coords.latitude;const lon=pos.coords.longitude;const user=getCurrentUser();if(user){user.lat=lat;user.lon=lon;}placeProfilesNearUser(lat,lon);renderNearbyFriends();renderOnlineUsers();saveState();},err=>{const fallbackLat=37.5665, fallbackLon=126.9780;placeProfilesNearUser(fallbackLat,fallbackLon);renderNearbyFriends();renderOnlineUsers();saveState();},{timeout:8000,maximumAge:60000});}
+function updateProfile(){const user=getCurrentUser();if(!user)return;user.name=document.getElementById('nameInput').value || user.name;user.bio=document.getElementById('bioInput').value || user.bio;user.interests=document.getElementById('interestsInput').value.split(',').map(s=>s.trim()).filter(Boolean);const wasSharing = user.locationSharing;user.locationSharing=document.getElementById('locationSharingToggle').checked;if(user.locationSharing && !wasSharing){startLocationSharing();}else if(!user.locationSharing && wasSharing){stopLocationSharing();}saveState();renderProfileForm();renderSuggestions();renderHome();renderNearbyFriends();}
+function handlePhotoUpload(file){if(!file)return;const reader=new FileReader();reader.onload=e=>{const user=getCurrentUser();user.photo=e.target.result;saveState();renderProfileForm();};reader.readAsDataURL(file);} 
+function createCard(user){const card=document.createElement('div');card.className='card';card.dataset.id=user.id;card.innerHTML=`<img src="${user.photo}" alt="${user.name}"><div class="meta"><div><h3>${user.name}, 24</h3><small>${user.bio}</small></div><span>${user.online? 'Online':'Offline'}</span></div><div class="tags">${user.interests.map(i=>`<span class="tag">${i}</span>`).join('')}</div>`;return card;}
+function renderCards(){const deck=document.getElementById('cardStack');deck.innerHTML='';const user=getCurrentUser();if(!user)return;const candidates=state.users.filter(u=>u.id!==user.id && !user.swipes[u.id]);if(!candidates.length){deck.innerHTML='<div class="card"><div style="padding:28px"><h3>No more profiles</h3><p class="instruction">Update your interests or refresh later to see new matches.</p></div></div>';renderMatchSummary(null);return;}candidates.slice(0,3).reverse().forEach(profile=>{const card=createCard(profile);deck.appendChild(card);attachDrag(card);});renderMatchSummary(candidates[0]);renderAiScore();}
+function renderMatchSummary(top){const summary=document.getElementById('matchSummary');summary.innerHTML='';if(!top){summary.innerHTML='<p class="instruction">There are no more profiles in your deck.</p>';return;}const common=top.interests.filter(i=>getCurrentUser().interests.includes(i)).length;summary.innerHTML=`<div class="suggestion-item"><img src="${top.photo}" alt="${top.name}"><div><strong>${top.name}</strong><small>${common} shared interests</small></div><span>Score ${common*25 + (top.online?5:0)}%</span></div>`;}
+function attachDrag(card){let startX=0,startY=0,currentX=0,currentY=0,dragging=false;const threshold=100;const handleMove=(event)=>{if(!dragging)return;const clientX=event.touches?event.touches[0].clientX:event.clientX;currentX=clientX-startX;currentY=(event.touches?event.touches[0].clientY:event.clientY)-startY;card.style.transform=`translate(${currentX}px,${currentY}px) rotate(${currentX/15}deg)`;};const handleEnd=()=>{if(!dragging)return;dragging=false;card.style.pointerEvents='none';if(Math.abs(currentX)>threshold){const liked=currentX>0;swipeCard(card.dataset.id,liked);} else {card.style.transform='';card.style.transition='transform .2s ease';setTimeout(()=>card.style.transition='',200);}document.removeEventListener('mousemove',handleMove);document.removeEventListener('mouseup',handleEnd);document.removeEventListener('touchmove',handleMove);document.removeEventListener('touchend',handleEnd);};card.addEventListener('mousedown',e=>{dragging=true;startX=e.clientX;startY=e.clientY;});card.addEventListener('touchstart',e=>{dragging=true;startX=e.touches[0].clientX;startY=e.touches[0].clientY;});document.addEventListener('mousemove',handleMove);document.addEventListener('mouseup',handleEnd);document.addEventListener('touchmove',handleMove);document.addEventListener('touchend',handleEnd);} 
+function swipeCard(targetId,liked){const user=getCurrentUser();if(!user)return;user.swipes[targetId]=liked;const target=state.users.find(u=>u.id===targetId);if(liked){const alreadyLiked = target && target.swipes && target.swipes[user.id];const simulatedReciprocal = !alreadyLiked && Math.random() > 0.6; if(simulatedReciprocal){if(!target.swipes)target.swipes={};target.swipes[user.id]=true;} if(target && (target.swipes[user.id])){if(!user.matches.includes(targetId))user.matches.push(targetId);if(!target.matches.includes(user.id))target.matches.push(user.id);state.notifications.push({title:'Love Alarm!',detail:`${target.name} matched with you. Say hi with chat!`});}}saveState();renderCards();renderHome();renderMatchList();}
+function sendMessage(text){if(!activeMatchId||!text.trim())return;const convoKey=[currentUser.id,activeMatchId].sort().join('-');if(!state.chats[convoKey])state.chats[convoKey]=[];const msg={sender:currentUser.id,to:activeMatchId,text:text.trim(),time:Date.now()};state.chats[convoKey].push({sender:msg.sender,text:msg.text,time:msg.time});saveState();renderChatMessages();
+  if(wsConnected && ws){try{ws.send(JSON.stringify({type:'message',payload:msg}));}catch(e){console.warn('ws send failed',e);}}
+  else {
+    // fallback simulated reply if no real server
+    const matchUser=state.users.find(u=>u.id===activeMatchId);
+    if(matchUser){setTimeout(()=>{const replies=['Hey! 😊','Nice to meet you!','That sounds great 💬','Tell me more!','Haha, same here!'];const reply=replies[Math.floor(Math.random()*replies.length)];state.chats[convoKey].push({sender:matchUser.id,text:reply,time:Date.now()+1000});saveState();renderChatMessages();},800 + Math.random()*1200);}  }
+}
+
+async function sendEncryptedMessage(text){if(!activeMatchId||!text.trim())return;const recipient=activeMatchId;const convoKey=[currentUser.id,recipient].sort().join('-');if(!state.chats[convoKey])state.chats[convoKey]=[];
+  // ensure we have recipient pubkey
+  const pub = state._pubKeys[recipient]; if(!pub){alert('Recipient public key unknown — cannot encrypt.');return;}
+  if(!state._derivedKeys[recipient]){state._derivedKeys[recipient]=await deriveAESKey(pub);} const aes = state._derivedKeys[recipient]; const enc = await encryptWithKey(aes,text);
+  const msg={sender:currentUser.id,to:recipient,cipher:enc.cipher,iv:enc.iv,time:Date.now()}; state.chats[convoKey].push({sender:msg.sender,text:text,time:msg.time,_encrypted:true});saveState();renderChatMessages();
+  if(wsConnected && ws){try{ws.send(JSON.stringify({type:'message',payload:msg}));}catch(e){console.warn('ws send failed',e);}}
+}
+
+function initWebSocket(){const url = (location.protocol==='https:'? 'wss://':'ws://') + (location.hostname || 'localhost') + ':8080';try{ws=new WebSocket(url);}catch(e){console.warn('WebSocket init failed',e);ws=null;wsConnected=false;return;}ws.addEventListener('open',()=>{wsConnected=true;console.log('WS open');if(currentUser && currentUser.id){ws.send(JSON.stringify({type:'register',payload:{id:currentUser.id,name:currentUser.name}}));}});ws.addEventListener('message',ev=>{try{const data=JSON.parse(ev.data);if(data.type==='message' && data.payload){const m=data.payload;const convoKey=[m.sender,m.to].sort().join('-');if(!state.chats[convoKey])state.chats[convoKey]=[];state.chats[convoKey].push({sender:m.sender,text:m.text,time:m.time||Date.now()});saveState();if(activeMatchId===m.sender||activeMatchId===m.to){renderChatMessages();}renderChatList();}}catch(e){console.warn('ws message parse',e);}});ws.addEventListener('close',()=>{wsConnected=false;ws=null;console.log('WS closed');setTimeout(initWebSocket,3000);} );ws.addEventListener('error',err=>{console.warn('WS error',err);wsConnected=false;});}
+
+// Crypto helpers using SubtleCrypto
+async function generateECDHKeyPair(){ecdhKeyPair = await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},{extractable:true,public:true,private:true},['deriveKey']);const pub = await crypto.subtle.exportKey('raw',ecdhKeyPair.publicKey);const pubB64 = btoa(String.fromCharCode(...new Uint8Array(pub)));return pubB64;}
+async function importRawPublicKey(base64){const raw = Uint8Array.from(atob(base64), c=>c.charCodeAt(0));return crypto.subtle.importKey('raw',raw,{name:'ECDH',namedCurve:'P-256'},true,[]);} 
+async function deriveAESKey(remotePubB64){if(!ecdhKeyPair) return null;const remoteKey = await importRawPublicKey(remotePubB64);const aesKey = await crypto.subtle.deriveKey({name:'ECDH',public:remoteKey},ecdhKeyPair.privateKey,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);return aesKey;}
+async function encryptWithKey(aesKey,plainText){const iv = crypto.getRandomValues(new Uint8Array(12));const enc = new TextEncoder().encode(plainText);const cipher = await crypto.subtle.encrypt({name:'AES-GCM',iv},aesKey,enc);return {iv:btoa(String.fromCharCode(...iv)),cipher:btoa(String.fromCharCode(...new Uint8Array(cipher)))};}
+async function decryptWithKey(aesKey,ivB64,cipherB64){try{const iv = Uint8Array.from(atob(ivB64),c=>c.charCodeAt(0));const cipher = Uint8Array.from(atob(cipherB64),c=>c.charCodeAt(0));const plain = await crypto.subtle.decrypt({name:'AES-GCM',iv},aesKey,cipher);return new TextDecoder().decode(plain);}catch(e){console.warn('decrypt failed',e);return null;}}
+
+// Location sharing helpers
+function startLocationSharing(){if(currentUser && currentUser.lat && currentUser.lon){broadcastLocation(currentUser.lat, currentUser.lon);}if(locationShareInterval)clearInterval(locationShareInterval);locationShareInterval=setInterval(()=>{if(currentUser && currentUser.lat && currentUser.lon){broadcastLocation(currentUser.lat, currentUser.lon);}},5000);}
+function stopLocationSharing(){if(locationShareInterval){clearInterval(locationShareInterval);locationShareInterval=null;}}
+function broadcastLocation(lat, lon){if(wsConnected && ws && currentUser){try{ws.send(JSON.stringify({type:'location',payload:{lat,lon}}));}catch(e){console.warn('location broadcast failed',e);}}
+}
+
+// enhance initWebSocket to register public key
+const _oldInitWebSocket = initWebSocket;
+initWebSocket = async function(){let pubB64 = null;try{pubB64 = await generateECDHKeyPair();}catch(e){console.warn('crypto not available',e);} const url = (location.protocol==='https:'? 'wss://':'ws://') + (location.hostname || 'localhost') + ':8080';try{ws=new WebSocket(url);}catch(e){console.warn('WebSocket init failed',e);ws=null;wsConnected=false;return;}ws.addEventListener('open',()=>{wsConnected=true;console.log('WS open');if(currentUser && currentUser.id){ws.send(JSON.stringify({type:'register',payload:{id:currentUser.id,name:currentUser.name,publicKey:pubB64}}));}});ws.addEventListener('message',async ev=>{try{const data=JSON.parse(ev.data);if(data.type==='pubkey' && data.payload){state._pubKeys[data.payload.id]=data.payload.publicKey;saveState();}else if(data.type==='message' && data.payload){const m=data.payload; // expect encrypted message: {sender,to,cipher,iv}
+        const convoKey=[m.sender,m.to].sort().join('-');if(!state.chats[convoKey])state.chats[convoKey]=[];
+        let text = null;
+        try{let aes = state._derivedKeys[m.sender]; if(!aes && state._pubKeys[m.sender]){aes = await deriveAESKey(state._pubKeys[m.sender]); state._derivedKeys[m.sender]=aes;} if(aes && m.cipher && m.iv){text = await decryptWithKey(aes,m.iv,m.cipher);} }catch(e){console.warn('decrypt error',e);} const displayText = text||m.text||'<encrypted>';state.chats[convoKey].push({sender:m.sender,text:displayText,time:m.time||Date.now(),_encrypted:!!m.cipher});saveState();if(activeMatchId===m.sender||activeMatchId===m.to){renderChatMessages();}renderChatList();}
+        else if(data.type==='delivery' && data.payload){ // update delivery status for messages
+          // mark last sent message as delivered for that 'to'
+          const to = data.payload.to; const conv=[currentUser.id,to].sort().join('-');const msgs = state.chats[conv]||[];for(let i=msgs.length-1;i>=0;i--){if(msgs[i].sender===currentUser.id && !msgs[i]._delivered){msgs[i]._delivered=true;break;}}saveState();renderChatMessages();}
+        else if(data.type==='read' && data.payload){ // someone read
+          const by = data.payload.by; const conv=[currentUser.id,by].sort().join('-');const msgs = state.chats[conv]||[];for(let i=0;i<msgs.length;i++){if(msgs[i].sender===currentUser.id)msgs[i]._read=true;}saveState();renderChatMessages();}
+      }catch(e){console.warn('ws message parse',e);} });ws.addEventListener('close',()=>{wsConnected=false;ws=null;console.log('WS closed');setTimeout(initWebSocket,3000);} );ws.addEventListener('error',err=>{console.warn('WS error',err);wsConnected=false;});}
+function renderChatList(){const container=document.getElementById('matchList');container.innerHTML='';const user=getCurrentUser();if(!user){container.innerHTML='<p class="instruction">Set a username to see matches.</p>';return;}if(!user.matches.length){container.innerHTML='<p class="instruction">No matches yet. Swipe to find your first love alert.</p>';return;}user.matches.forEach(matchId=>{const match=state.users.find(u=>u.id===matchId);const item=document.createElement('div');item.className=`chat-item${activeMatchId===matchId?' active':''}`;item.dataset.match=matchId;item.innerHTML=`<img src="${match.photo}" alt="${match.name}"><div><strong>${match.name}</strong><small>${match.online?'Online':'Offline'}</small></div>`;item.addEventListener('click',()=>{activeMatchId=matchId;renderChatWindow();});container.appendChild(item);});}
+function renderMatchList(){renderChatList();}
+function renderChatWindow(){const match=state.users.find(u=>u.id===activeMatchId);if(!match){document.getElementById('chatWindow').classList.add('hidden');document.getElementById('emptyChat').classList.remove('hidden');return;}document.getElementById('emptyChat').classList.add('hidden');const windowEl=document.getElementById('chatWindow');windowEl.classList.remove('hidden');document.getElementById('chatHeader').innerHTML=`<img id="chatHeaderImg" src="${match.photo}" alt="${match.name}"><div style="flex:1"><strong id="chatHeaderName">${match.name}</strong><small id="chatHeaderStatus">${match.online?'Online':'Offline'}</small></div><button class="btn btn-primary" id="videoCallBtn" style="padding:8px 12px;font-size:0.9rem">📹 Call</button>`;document.getElementById('videoCallBtn').addEventListener('click',()=>startVideoCall(activeMatchId));renderChatMessages();
+  // send read receipt to server so sender can mark as read
+  if(wsConnected && ws && currentUser && activeMatchId){try{ws.send(JSON.stringify({type:'read',payload:{from:activeMatchId,to:currentUser.id}}));}catch(e){}}}
+function renderChatWindow(){const match=state.users.find(u=>u.id===activeMatchId);if(!match){document.getElementById('chatWindow').classList.add('hidden');document.getElementById('emptyChat').classList.remove('hidden');return;}document.getElementById('emptyChat').classList.add('hidden');const windowEl=document.getElementById('chatWindow');windowEl.classList.remove('hidden');document.getElementById('chatHeader').innerHTML=`<img id="chatHeaderImg" src="${match.photo}" alt="${match.name}"><div style="flex:1"><strong id="chatHeaderName">${match.name}</strong><small id="chatHeaderStatus">${match.online?'Online':'Offline'}</small></div><button class="btn btn-primary" id="videoCallBtn" style="padding:8px 12px;font-size:0.9rem">📹 Call</button>`;document.getElementById('videoCallBtn').addEventListener('click',()=>startVideoCall(activeMatchId));renderChatMessages();
+  // send read receipt to server so sender can mark as read
+  if(wsConnected && ws && currentUser && activeMatchId){try{ws.send(JSON.stringify({type:'read',payload:{from:activeMatchId,to:currentUser.id}}));}catch(e){}}}
+function renderChatMessages(){const body=document.getElementById('chatBody');body.innerHTML='';const convoKey=[currentUser.id,activeMatchId].sort().join('-');const messages=state.chats[convoKey]||[];messages.forEach(msg=>{const isMe=msg.sender===currentUser.id;const el=document.createElement('div');el.className=`message ${isMe?'outgoing':'incoming'}`;el.textContent=msg.text;body.appendChild(el);});body.scrollTop=body.scrollHeight;}
+function renderAiScore(){const top=document.querySelector('#cardStack .card:last-child');const target=document.getElementById('scoreCard');target.innerHTML='';if(!top){target.innerHTML='<p class="instruction">No candidate available.</p>';return;}const user=getCurrentUser();const candidate=state.users.find(u=>u.id===top.dataset.id);const common=candidate.interests.filter(i=>user.interests.includes(i)).length;target.innerHTML=`<div class="suggestion-item"><img src="${candidate.photo}" alt="${candidate.name}"><div><strong>${candidate.name}</strong><small>${common} shared interests</small></div><span>${common*25 + (candidate.online?5:0)}%</span></div>`;}
+function renderCardsAndInfo(){renderCards();renderMatchList();renderHome();renderOnlineUsers();renderProfileForm();}
+function triggerAlarm(){const user=getCurrentUser();if(!state.alarmActive){state.notifications.push({title:'Alarm is off',detail:'Turn on the love alarm to receive real notifications.'});saveState();renderHome();return;}const matches=user.matches.map(id=>state.users.find(u=>u.id===id));if(matches.length===0){state.notifications.push({title:'No alarms yet',detail:'Like more profiles to generate your first Love Alarm.'});} else {const pick=matches[Math.floor(Math.random()*matches.length)];state.notifications.push({title:'💖 Love Alarm Ring',detail:`${pick.name} is thinking of you.`});}saveState();renderHome();}
+function logout(){localStorage.removeItem('loveAlarmUsername');state.currentUserId=null;saveState();currentUser=null;activeMatchId=null;ensureUsername();getLocationAndPlaceProfiles();renderCardsAndInfo();}
+
+// Video Call Functions
+let localStream = null;
+let inCall = false;
+let callMuted = false;
+let cameraOn = true;
+
+async function startVideoCall(friendId){
+  const friend = state.users.find(u => u.id === friendId);
+  if(!friend) return;
+  
+  inCall = true;
+  switchScreen('videoCall');
+  document.getElementById('remoteName').textContent = friend.name;
+  document.getElementById('callStatus').textContent = 'Calling ' + friend.name + '...';
+  
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({video: true, audio: true});
+    document.getElementById('localVideo').srcObject = localStream;
+    
+    // Simulate incoming call accepted
+    setTimeout(() => {
+      const remoteStream = localStream.cloneNode();
+      document.getElementById('remoteVideo').srcObject = remoteStream;
+      document.getElementById('callStatus').textContent = 'Connected with ' + friend.name;
+      state.notifications.push({title: 'Video Call', detail: `Connected with ${friend.name}`});
+      saveState();
+    }, 2000);
+    
+    // Send call initiation to server
+    if(wsConnected && ws) {
+      ws.send(JSON.stringify({type: 'videocall', payload: {to: friendId, from: currentUser.id, action: 'initiate'}}));
+    }
+  } catch(e) {
+    console.warn('Camera/mic access denied', e);
+    document.getElementById('callStatus').textContent = 'Camera/mic access denied';
+    alert('Please allow camera and microphone access to make video calls.');
+    switchScreen('chat');
+  }
+}
+
+function endVideoCall(){
+  if(localStream) {
+    localStream.getTracks().forEach(track => track.stop());
+    localStream = null;
+  }
+  document.getElementById('localVideo').srcObject = null;
+  document.getElementById('remoteVideo').srcObject = null;
+  inCall = false;
+  callMuted = false;
+  cameraOn = true;
+  document.getElementById('muteBtn').textContent = '🔊 Mute';
+  document.getElementById('toggleCameraBtn').textContent = '📷 Camera Off';
+  switchScreen('chat');
+  
+  // Send call end to server
+  if(wsConnected && ws && activeMatchId) {
+    ws.send(JSON.stringify({type: 'videocall', payload: {to: activeMatchId, from: currentUser.id, action: 'end'}}));
+  }
+}
+
+function toggleMute(){
+  if(!localStream) return;
+  callMuted = !callMuted;
+  localStream.getAudioTracks().forEach(track => track.enabled = !callMuted);
+  document.getElementById('muteBtn').textContent = callMuted ? '🔇 Unmute' : '🔊 Mute';
+}
+
+function toggleCamera(){
+  if(!localStream) return;
+  cameraOn = !cameraOn;
+  localStream.getVideoTracks().forEach(track => track.enabled = cameraOn);
+  document.getElementById('toggleCameraBtn').textContent = cameraOn ? '📷 Camera Off' : '📷 Camera On';
+}
+
+// Friend Management Functions
+function renderFriendsList(){
+  const user = getCurrentUser();
+  if(!user) return;
+  
+  const container = document.getElementById('friendsList');
+  const noMsg = document.getElementById('noFriendsMsg');
+  
+  const friends = (user.friends || []).map(id => state.users.find(u => u.id === id)).filter(Boolean);
+  
+  if(!friends.length) {
+    container.innerHTML = '';
+    noMsg.style.display = 'block';
+    return;
+  }
+  
+  noMsg.style.display = 'none';
+  container.innerHTML = '';
+  
+  friends.forEach(friend => {
+    const item = document.createElement('div');
+    item.className = 'status-item';
+    item.innerHTML = `
+      <img src="${friend.photo}" alt="${friend.name}">
+      <div style="flex:1">
+        <strong>${friend.name}</strong>
+        <small>${friend.online ? 'Online' : 'Offline'} • ${friend.__distance || '?'} m away</small>
+      </div>
+      <button class="btn btn-secondary" data-unfriend="${friend.id}" style="padding:6px 10px;font-size:0.85rem">Remove</button>
+    `;
+    container.appendChild(item);
+  });
+  
+  container.querySelectorAll('button[data-unfriend]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const friendId = btn.dataset.unfriend;
+      unfriend(friendId);
+    });
+  });
+}
+
+function searchAndAddFriend(){
+  const input = document.getElementById('addFriendInput');
+  const query = input.value.trim().toLowerCase();
+  
+  if(!query) {
+    alert('Please enter a friend name');
+    return;
+  }
+  
+  const user = getCurrentUser();
+  if(!user) return;
+  
+  const matches = state.users.filter(u => 
+    u.id !== 'me' && 
+    u.id !== user.id && 
+    u.name.toLowerCase().includes(query) &&
+    !(user.friends || []).includes(u.id)
+  );
+  
+  if(!matches.length) {
+    alert(`No users found with name "${query}". Try another name!`);
+    return;
+  }
+  
+  if(matches.length === 1) {
+    addFriend(matches[0].id);
+    input.value = '';
+    renderFriendsList();
+    return;
+  }
+  
+  // Multiple matches - show selection
+  let msg = `Found ${matches.length} users:\n\n`;
+  matches.forEach((m, i) => {
+    msg += `${i+1}. ${m.name} (${m.online ? 'Online' : 'Offline'})\n`;
+  });
+  msg += '\nAdding first match...';
+  alert(msg);
+  addFriend(matches[0].id);
+  input.value = '';
+  renderFriendsList();
+}
+
+function unfriend(friendId){
+  const user = getCurrentUser();
+  if(!user) return;
+  
+  user.friends = (user.friends || []).filter(id => id !== friendId);
+  const friendName = state.users.find(u => u.id === friendId)?.name || 'Friend';
+  state.notifications.push({title: 'Unfriend', detail: `You removed ${friendName} from friends.`});
+  saveState();
+  renderFriendsList();
+}
+
+// Map Display Functions
+function renderFriendsMap(){
+  const container = document.getElementById('simpleMap');
+  const user = getCurrentUser();
+  if(!user || !user.lat) {
+    container.innerHTML = '<p style="color:#fff;text-align:center;padding:20px">Location data not available</p>';
+    return;
+  }
+  
+  const friends = (user.friends || []).map(id => state.users.find(u => u.id === id)).filter(Boolean);
+  
+  if(!friends.length) {
+    container.innerHTML = '<p style="color:#fff;text-align:center;padding:20px">No friends to display on map</p>';
+    return;
+  }
+  
+  container.innerHTML = '';
+  
+  // Calculate bounds
+  const lats = [user.lat, ...friends.map(f => f.lat)];
+  const lons = [user.lon, ...friends.map(f => f.lon)];
+  const minLat = Math.min(...lats);
+  const maxLat = Math.max(...lats);
+  const minLon = Math.min(...lons);
+  const maxLon = Math.max(...lons);
+  const latRange = maxLat - minLat || 0.01;
+  const lonRange = maxLon - minLon || 0.01;
+  
+  // Create SVG map
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', '100%');
+  svg.setAttribute('height', '100%');
+  svg.setAttribute('viewBox', `0 0 1000 600`);
+  svg.style.background = '#1a1a2e';
+  
+  // Draw grid
+  for(let i = 0; i <= 10; i++) {
+    const x = (i / 10) * 1000;
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x);
+    line.setAttribute('y1', 0);
+    line.setAttribute('x2', x);
+    line.setAttribute('y2', 600);
+    line.setAttribute('stroke', 'rgba(255,255,255,0.1)');
+    svg.appendChild(line);
+  }
+  for(let i = 0; i <= 6; i++) {
+    const y = (i / 6) * 600;
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', 0);
+    line.setAttribute('y1', y);
+    line.setAttribute('x2', 1000);
+    line.setAttribute('y2', y);
+    line.setAttribute('stroke', 'rgba(255,255,255,0.1)');
+    svg.appendChild(line);
+  }
+  
+  // Helper to map coordinates to SVG
+  const mapCoord = (lat, lon) => {
+    const x = ((lon - minLon) / lonRange) * 1000;
+    const y = ((maxLat - lat) / latRange) * 600;
+    return {x: Math.max(0, Math.min(1000, x)), y: Math.max(0, Math.min(600, y))};
+  };
+  
+  // Draw self
+  const myCoord = mapCoord(user.lat, user.lon);
+  const myCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+  myCircle.setAttribute('cx', myCoord.x);
+  myCircle.setAttribute('cy', myCoord.y);
+  myCircle.setAttribute('r', 12);
+  myCircle.setAttribute('fill', '#ff4d91');
+  svg.appendChild(myCircle);
+  
+  const myLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+  myLabel.setAttribute('x', myCoord.x);
+  myLabel.setAttribute('y', myCoord.y - 20);
+  myLabel.setAttribute('text-anchor', 'middle');
+  myLabel.setAttribute('fill', '#fff');
+  myLabel.setAttribute('font-size', '12');
+  myLabel.textContent = 'Me';
+  svg.appendChild(myLabel);
+  
+  // Draw friends
+  friends.forEach(friend => {
+    const fCoord = mapCoord(friend.lat, friend.lon);
+    
+    // Draw line from me to friend
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', myCoord.x);
+    line.setAttribute('y1', myCoord.y);
+    line.setAttribute('x2', fCoord.x);
+    line.setAttribute('y2', fCoord.y);
+    line.setAttribute('stroke', 'rgba(111,140,255,0.3)');
+    line.setAttribute('stroke-width', 2);
+    svg.appendChild(line);
+    
+    // Draw friend marker
+    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    circle.setAttribute('cx', fCoord.x);
+    circle.setAttribute('cy', fCoord.y);
+    circle.setAttribute('r', 10);
+    circle.setAttribute('fill', '#6f8cff');
+    circle.style.cursor = 'pointer';
+    circle.addEventListener('click', () => {
+      alert(`${friend.name}\nDistance: ${friend.__distance || '?'} m\nStatus: ${friend.online ? 'Online' : 'Offline'}`);
+    });
+    svg.appendChild(circle);
+    
+    // Draw friend label
+    const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    label.setAttribute('x', fCoord.x);
+    label.setAttribute('y', fCoord.y - 18);
+    label.setAttribute('text-anchor', 'middle');
+    label.setAttribute('fill', '#fff');
+    label.setAttribute('font-size', '11');
+    label.textContent = friend.name.substring(0, 8);
+    svg.appendChild(label);
+  });
+  
+  container.appendChild(svg);
+  
+  // Add info
+  const info = document.createElement('div');
+  info.style.cssText = 'position:absolute;bottom:10px;left:10px;color:#fff;font-size:0.9rem;background:rgba(0,0,0,0.5);padding:10px;border-radius:8px';
+  info.innerHTML = `<div>📍 You: ${user.name}</div><div>👥 Friends shown: ${friends.length}</div>`;
+  container.parentElement.appendChild(info);
+}
+
+function initMainEvents(){document.querySelectorAll('.nav button[data-screen]').forEach(btn=>btn.addEventListener('click',()=>switchScreen(btn.dataset.screen)));document.getElementById('logoutBtn').addEventListener('click',logout);document.getElementById('alarmToggle').addEventListener('click',()=>{state.alarmActive=!state.alarmActive;saveState();renderHome();});document.getElementById('triggerAlarm').addEventListener('click',triggerAlarm);document.getElementById('openMatch').addEventListener('click',()=>switchScreen('match'));document.getElementById('friendSearchInput')?.addEventListener('input',()=>renderNearbyFriends());document.getElementById('saveProfileBtn').addEventListener('click',updateProfile);document.getElementById('photoUpload').addEventListener('change',e=>handlePhotoUpload(e.target.files[0]));document.getElementById('sendMessageBtn').addEventListener('click',()=>{sendMessage(document.getElementById('chatInput').value);document.getElementById('chatInput').value='';});document.getElementById('chatInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();document.getElementById('sendMessageBtn').click();}});document.getElementById('denyBtn').addEventListener('click',()=>{const top=document.querySelector('#cardStack .card:last-child');if(top)swipeCard(top.dataset.id,false);});document.getElementById('likeBtn').addEventListener('click',()=>{const top=document.querySelector('#cardStack .card:last-child');if(top)swipeCard(top.dataset.id,true);});
+  // Video call handlers
+  document.getElementById('muteBtn')?.addEventListener('click', toggleMute);
+  document.getElementById('endCallBtn')?.addEventListener('click', endVideoCall);
+  document.getElementById('toggleCameraBtn')?.addEventListener('click', toggleCamera);
+  
+  // Friend management handlers
+  document.getElementById('searchFriendBtn')?.addEventListener('click', searchAndAddFriend);
+  document.getElementById('addFriendInput')?.addEventListener('keydown', e => {
+    if(e.key === 'Enter') {
+      e.preventDefault();
+      searchAndAddFriend();
+    }
+  });
+  
+  // Map handlers
+  document.getElementById('openMapBtn')?.addEventListener('click', () => {
+    const mapContainer = document.getElementById('mapContainer');
+    mapContainer.style.display = mapContainer.style.display === 'none' ? 'block' : 'none';
+    if(mapContainer.style.display !== 'none') {
+      renderFriendsMap();
+    }
+  });
+}
+function startRealtimeSimulation(){setInterval(()=>{state.users.forEach(u=>{u.online=Math.random()>.4;});saveState();renderOnlineUsers();},12000);window.addEventListener('storage',()=>{state=loadState();currentUser=getCurrentUser();renderHome();renderCardsAndInfo();});}
+function initApp(){currentUser=getCurrentUser();renderOnlineUsers();renderHome();renderCards();renderMatchList();renderProfileForm();renderAiScore();}
+function start(){ensureUsername();initMainEvents();startRealtimeSimulation();getLocationAndPlaceProfiles();initApp();}
+start();
 </script>
 </body>
 </html>
