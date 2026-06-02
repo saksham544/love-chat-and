@@ -1,0 +1,58 @@
+const WebSocket = require('ws');
+const wss = new WebSocket.Server({ port: 8080 });
+console.log('Love Alarm WebSocket server listening on ws://localhost:8080');
+// clients: id -> { ws, publicKey, lat, lon }
+const clients = new Map();
+
+function sendToClient(id, data){const rec = clients.get(id);const ws = rec && rec.ws; if(ws && ws.readyState===WebSocket.OPEN){ws.send(JSON.stringify(data));return true;}return false;}
+
+wss.on('connection', (ws) => {
+  let regId = null;
+  ws.on('message', (msg) => {
+    try{
+      const data = JSON.parse(msg.toString());
+      if(data.type==='register' && data.payload && data.payload.id){regId = data.payload.id;const pub = data.payload.publicKey || null;clients.set(regId, {ws, publicKey: pub});console.log('registered',regId); // broadcast new pubkey to all
+        wss.clients.forEach(c=>{if(c.readyState===WebSocket.OPEN){c.send(JSON.stringify({type:'pubkey',payload:{id:regId,publicKey:pub}}));}});
+      }
+      else if(data.type==='message' && data.payload){const m = data.payload;console.log('message',m); // deliver to recipient
+        const delivered = sendToClient(m.to, {type:'message',payload:m});
+        // notify sender about delivery to recipient (one gray -> server received, two gray -> delivered)
+        if(sendToClient(m.sender, {type:'delivery',payload:{to:m.to,id:m._id || null,status: delivered? 'delivered':'queued'}})){
+          // sent delivery ack
+        }
+        if(!delivered){wss.clients.forEach(c=>{if(c!==ws && c.readyState===WebSocket.OPEN){c.send(JSON.stringify({type:'message',payload:m}));}});
+        }
+      }
+      else if(data.type==='read' && data.payload){ // {from, to}
+        const r = data.payload; // notify original sender that messages were read
+        sendToClient(r.from, {type:'read',payload:{by:r.to}});
+      }
+      else if(data.type==='location' && data.payload){ // {lat, lon}
+        if(regId){const l = data.payload;const rec = clients.get(regId);if(rec){rec.lat = l.lat;rec.lon = l.lon;} // broadcast location to all other clients
+          wss.clients.forEach(c=>{if(c.readyState===WebSocket.OPEN){c.send(JSON.stringify({type:'location',payload:{id:regId,lat:l.lat,lon:l.lon}}));}});
+        }
+      }
+      else if(data.type==='videocall' && data.payload){ // {to, from, action, offer?, answer?, candidate?}
+        const v = data.payload;
+        if(v.action === 'initiate') {
+          console.log('video call from', v.from, 'to', v.to);
+          sendToClient(v.to, {type:'videocall',payload:{from:v.from,action:'incoming'}});
+        }
+        else if(v.action === 'accept') {
+          sendToClient(v.to, {type:'videocall',payload:{from:v.from,action:'accepted'}});
+        }
+        else if(v.action === 'end') {
+          sendToClient(v.to, {type:'videocall',payload:{from:v.from,action:'ended'}});
+        }
+        else if(v.action === 'offer' || v.action === 'answer') {
+          sendToClient(v.to, {type:'videocall',payload:v});
+        }
+        else if(v.action === 'candidate') {
+          sendToClient(v.to, {type:'videocall',payload:v});
+        }
+      }
+    }catch(e){console.warn('invalid message',e);}
+  });
+  ws.on('close',()=>{if(regId)clients.delete(regId);});
+});
+
