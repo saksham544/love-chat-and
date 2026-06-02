@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Love Alarm Demo</title>
+<style>
+:root { --bg:#060c1f; --card:#111d3f; --accent:#ff4e92; --accent2:#6e8dff; --text:#f7f9ff; --muted:#9bb3d8; }
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#061024 0%,#0a1438 100%);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif;min-height:100vh;}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+.page{padding:18px;display:grid;grid-template-columns:280px 1fr;gap:18px;min-height:100vh}
+.panel{background:rgba(12,23,53,.95);border:1px solid rgba(255,255,255,.08);border-radius:28px;padding:20px;display:flex;flex-direction:column;gap:18px;}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.header h1{font-size:1.4rem;margin:0}
+.status{display:inline-flex;gap:8px;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.08);font-size:.95rem}
+.status span{width:10px;height:10px;border-radius:50%;background:#34d399;display:inline-block}
+.nav button{width:100%;text-align:left;padding:14px 16px;background:transparent;border:none;border-radius:18px;color:var(--text);transition:background .2s ease}
+.nav button.active,.nav button:hover{background:rgba(255,255,255,.08)}
+.card{background:linear-gradient(180deg,#162b5a,#111d42);border-radius:28px;box-shadow:0 28px 60px rgba(0,0,0,.35);overflow:hidden;display:flex;flex-direction:column;gap:14px}
+.card img{width:100%;display:block}
+.card-body{padding:18px;display:flex;flex-direction:column;gap:10px}
+.card-body h2{margin:0;font-size:1.35rem}
+.tags{display:flex;flex-wrap:wrap;gap:10px}
+.tag{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.08);font-size:.88rem}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{padding:12px 18px;border-radius:999px;border:none;font-weight:700;transition:transform .2s ease,background .2s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#ff83bb);color:#fff}
+.btn-secondary{background:rgba(255,255,255,.08);color:var(--text)}
+.chat-grid{display:grid;grid-template-columns:260px 1fr;gap:18px}
+.chat-list{display:flex;flex-direction:column;gap:12px;}
+.chat-item{padding:14px;border-radius:20px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:12px;cursor:pointer}
+.chat-item.active{background:rgba(255,255,255,.12)}
+.chat-item img{width:48px;height:48px;border-radius:16px;object-fit:cover}
+.chat-window{display:flex;flex-direction:column;gap:12px;height:520px;}
+.chat-header{padding:16px;border-bottom:1px solid rgba(255,255,255,.08);display:flex;align-items:center;gap:12px}
+.chat-body{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:12px}
+.message{max-width:75%;padding:12px 14px;border-radius:18px;line-height:1.6;}
+.message.outgoing{align-self:flex-end;background:linear-gradient(135deg,var(--accent2),#8fa5ff);color:#fff}
+.message.incoming{align-self:flex-start;background:rgba(255,255,255,.08);color:var(--text)}
+.chat-input{display:flex;gap:12px;padding:16px;border-top:1px solid rgba(255,255,255,.08);}
+.chat-input textarea{flex:1;min-height:52px;border-radius:18px;padding:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.05);color:var(--text);resize:none}
+.profile-form{display:grid;gap:14px}
+.profile-form input, .profile-form textarea{width:100%;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--text)}
+.profile-preview{display:grid;grid-template-columns:90px 1fr;gap:14px;align-items:center}
+.profile-preview img{width:90px;height:90px;border-radius:22px;object-fit:cover}
+.login-panel{position:fixed;inset:0;background:rgba(1,9,23,.95);display:grid;place-items:center;padding:20px;z-index:10}
+.auth-card{background:rgba(12,23,53,.98);border:1px solid rgba(255,255,255,.08);border-radius:28px;padding:28px;width:100%;max-width:420px;}
+.auth-card h2{margin:0 0 10px}
+.auth-card .small{color:var(--muted);margin-bottom:18px}
+.auth-actions{display:grid;gap:12px}
+.auth-actions button{width:100%}
+@media(max-width:980px){.page{grid-template-columns:1fr}.chat-grid{grid-template-columns:1fr}.profile-form input, .profile-form textarea{font-size:.95rem}}
+</style>
+</head>
+<body>
+<div class="login-panel" id="authModal">
+  <div class="auth-card">
+    <h2 id="authTitle">Welcome to Love Alarm</h2>
+    <p class="small">Login with email or create a demo account.</p>
+    <input id="authName" type="text" placeholder="Full name" class="hidden">
+    <input id="authEmail" type="email" placeholder="Email address">
+    <input id="authPassword" type="password" placeholder="Password">
+    <div class="auth-actions">
+      <button class="btn btn-primary" id="authSubmit">Login</button>
+      <button class="btn btn-secondary" id="googleLogin">Continue with Google</button>
+    </div>
+    <p class="small" id="authSwitchText">New here? <button class="btn btn-secondary" id="switchToSignup">Create account</button></p>
+  </div>
+</div>
+<div class="page" id="app">
+  <div class="panel">
+    <div class="header">
+      <div>
+        <h1>Love Alarm</h1>
+        <p class="small">Swipe, match, chat, and trigger alarms in a single-page demo.</p>
+      </div>
+      <div class="status"><span></span><span id="statusText">Online</span></div>
+    </div>
+    <div class="nav">
+      <button class="active" data-view="home">Home</button>
+      <button data-view="matches">Matches</button>
+      <button data-view="chat">Chat</button>
+      <button data-view="profile">Profile</button>
+      <button id="logoutBtn">Logout</button>
+    </div>
+    <div class="panel">
+      <h2>Alarm Dashboard</h2>
+      <div class="actions">
+        <button class="btn btn-primary" id="alarmToggle">Activate Alarm</button>
+        <button class="btn btn-secondary" id="triggerAlarm">Trigger Alarm</button>
+      </div>
+      <div id="alertFeed"></div>
+    </div>
+  </div>
+  <div class="panel" id="homeView">
+    <div class="card">
+      <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=80" alt="Love Alarm" />
+      <div class="card-body">
+        <h2>Welcome</h2>
+        <p class="small">This app simulates Love Alarm features with a swipable match deck and chat system.</p>
+        <div class="tags"><span class="tag">Live Chat</span><span class="tag">Swipe UI</span><span class="tag">AI Match</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>Match Suggestions</h2>
+      <div id="suggestions"></div>
+    </div>
+  </div>
+  <div class="panel hidden" id="matchesView">
+    <div class="card">
+      <div class="card-body">
+        <h2>Swipe Cards</h2>
+        <p class="small">Drag or use buttons to like or skip profiles.</p>
+      </div>
+    </div>
+    <div id="cardStack"></div>
+    <div class="actions">
+      <button class="btn btn-secondary" id="skipBtn">Skip</button>
+      <button class="btn btn-primary" id="likeBtn">Like</button>
+    </div>
+  </div>
+  <div class="panel hidden" id="chatView">
+    <h2>Chat</h2>
+    <div class="chat-grid">
+      <div class="chat-list" id="matchList"></div>
+      <div class="chat-window hidden" id="chatWindow">
+        <div class="chat-header" id="chatHeader"></div>
+        <div class="chat-body" id="chatBody"></div>
+        <div class="chat-input">
+          <textarea id="chatInput" placeholder="Send a message..."></textarea>
+          <button class="btn btn-primary" id="sendBtn">Send</button>
+        </div>
+      </div>
+      <div class="panel" id="chatEmpty">
+        <p class="small">Select a matched profile to start chatting.</p>
+      </div>
+    </div>
+  </div>
+  <div class="panel hidden" id="profileView">
+    <h2>Profile</h2>
+    <div class="profile-preview">
+      <img id="profileAvatar" src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=80" alt="Profile" />
+      <div>
+        <strong id="profileName">Guest</strong>
+        <p class="small" id="profileEmail">guest@example.com</p>
+      </div>
+    </div>
+    <div class="profile-form">
+      <label>Name</label>
+      <input id="nameInput" placeholder="Name" />
+      <label>Bio</label>
+      <textarea id="bioInput" rows="4" placeholder="Romantic bio"></textarea>
+      <label>Interests</label>
+      <input id="interestsInput" placeholder="Drama, music, travel" />
+      <button class="btn btn-primary" id="saveProfileBtn">Save Profile</button>
+    </div>
+  </div>
+</div>
+<script>
+const STORAGE_KEY='ugLoveAlarm';
+const profiles=[
+  {id:'talia',name:'Talia',photo:'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=500&q=80',bio:'Moonlight café dreamer.',interests:['Romance','Travel','Drama'],online:true,swipes:{},matches:[]},
+  {id:'jiwoo',name:'Jiwoo',photo:'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=500&q=80',bio:'Latte artist and playlist maker.',interests:['Coffee','Music','Art'],online:true,swipes:{},matches:[]},
+  {id:'mina',name:'Mina',photo:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=80',bio:'Night walk storyteller.',interests:['Books','Film','Poetry'],online:false,swipes:{},matches:[]}
+];
+let state=JSON.parse(localStorage.getItem(STORAGE_KEY)||'null')||{users:[...profiles],current:null,chats:{},alarm:false,notifications:[]};
+let activeProfile=null; let activeChat=null;
+const authModal=document.getElementById('authModal');
+const authName=document.getElementById('authName');
+const authEmail=document.getElementById('authEmail');
+const authPassword=document.getElementById('authPassword');
+const authSubmit=document.getElementById('authSubmit');
+const switchBtn=document.getElementById('switchToSignup');
+const statusText=document.getElementById('statusText');
+const alertFeed=document.getElementById('alertFeed');
+const suggestions=document.getElementById('suggestions');
+const cardStack=document.getElementById('cardStack');
+const matchList=document.getElementById('matchList');
+const chatWindow=document.getElementById('chatWindow');
+const chatHeader=document.getElementById('chatHeader');
+const chatBody=document.getElementById('chatBody');
+const chatEmpty=document.getElementById('chatEmpty');
+const chatInput=document.getElementById('chatInput');
+const profileAvatar=document.getElementById('profileAvatar');
+const profileName=document.getElementById('profileName');
+const profileEmail=document.getElementById('profileEmail');
+const nameInput=document.getElementById('nameInput');
+const bioInput=document.getElementById('bioInput');
+const interestsInput=document.getElementById('interestsInput');
+const views={home:document.getElementById('homeView'),matches:document.getElementById('matchesView'),chat:document.getElementById('chatView'),profile:document.getElementById('profileView')};
+const navButtons=document.querySelectorAll('.nav button[data-view]');
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+function updateStatus(){document.querySelectorAll('.status span')[0].style.background=state.alarm?'#34d399':'#ff577f';statusText.textContent=state.alarm?'Online':'Offline';}
+function setView(name){Object.values(views).forEach(v=>v.classList.toggle('hidden',v.id!==name+'View'));navButtons.forEach(btn=>btn.classList.toggle('active',btn.dataset.view===name));if(name==='chat'){renderMatches()} }
+function renderAlerts(){alertFeed.innerHTML='';const notes=state.notifications.slice(-4).reverse();if(!notes.length){alertFeed.innerHTML='<p class="small">No alerts yet. Wake the alarm by matching profiles.</p>';return;}notes.forEach(n=>{const item=document.createElement('div');item.innerHTML=`<strong>${n.title}</strong><p class="small">${n.message}</p>`;alertFeed.appendChild(item);});}
+function aiMatches(){const user=state.current; if(!user) return[];return state.users.filter(p=>p.id!==user.id && !user.swipes[p.id]).map(p=>({...p,score:p.interests.filter(i=>user.interests.includes(i)).length})).sort((a,b)=>b.score-a.score).slice(0,3);}
+function renderSuggestions(){suggestions.innerHTML='';aiMatches().forEach(p=>{const item=document.createElement('div');item.className='card-body';item.innerHTML=`<strong>${p.name}</strong><p class="small">${p.bio}</p><div class="tags">${p.interests.map(i=>`<span class="tag">${i}</span>`).join('')}</div>`;suggestions.appendChild(item);});}
+function renderCards(){cardStack.innerHTML='';const user=state.current; if(!user) return;const deck=state.users.filter(p=>p.id!==user.id && !user.swipes[p.id]).slice(0,3).reverse(); if(!deck.length){cardStack.innerHTML='<div class="card"><div class="card-body"><h2>No profiles left</h2><p class="small">Update interests to refresh your deck.</p></div></div>';return;}deck.forEach(p=>{const card=document.createElement('div');card.className='card';card.dataset.id=p.id;card.innerHTML=`<img src="${p.photo}" alt="${p.name}"/><div class="card-body"><h2>${p.name}</h2><p class="small">${p.bio}</p><div class="tags">${p.interests.map(i=>`<span class="tag">${i}</span>`).join('')}</div></div>`;cardStack.appendChild(card);enableDrag(card);});}
+function enableDrag(card){let startX=0,startY=0,drag=false;const threshold=100;const move=e=>{if(!drag) return;const x=e.touches?e.touches[0].clientX:e.clientX;const y=e.touches?e.touches[0].clientY:e.clientY;const dx=x-startX;card.style.transform=`translate(${dx}px,${y-startY}px) rotate(${dx/15}deg)`;};const end=()=>{if(!drag) return;drag=false;const transform=card.style.transform;const dx=parseInt(transform.replace(/[^\-0-9]/g,''))||0;card.style.transition='transform .2s ease';if(Math.abs(dx)>threshold){swipe(card.dataset.id,dx>0);} else {card.style.transform='';setTimeout(()=>card.style.transition='',200);}document.removeEventListener('mousemove',move);document.removeEventListener('mouseup',end);document.removeEventListener('touchmove',move);document.removeEventListener('touchend',end);};card.addEventListener('mousedown',e=>{drag=true;startX=e.clientX;startY=e.clientY;});card.addEventListener('touchstart',e=>{drag=true;startX=e.touches[0].clientX;startY=e.touches[0].clientY;});document.addEventListener('mousemove',move);document.addEventListener('mouseup',end);document.addEventListener('touchmove',move);document.addEventListener('touchend',end);}
+function swipe(id,like){const user=state.current;const target=state.users.find(p=>p.id===id);user.swipes[id]=like; if(like && target.swipes[user.id]){user.matches.push(id);target.matches.push(user.id);state.notifications.push({title:'Love Alarm!',message:`${target.name} matched with you!`});}save();renderCards();renderMatches();renderAlerts();}
+function renderMatches(){matchList.innerHTML='';const user=state.current; if(!user) return; if(!user.matches.length){matchList.innerHTML='<p class="small">No matches yet.</p>';return;}user.matches.forEach(id=>{const match=state.users.find(p=>p.id===id);const item=document.createElement('div');item.className='chat-item'+(activeChat===id?' active':'');item.innerHTML=`<img src="${match.photo}" alt="${match.name}"/><div><strong>${match.name}</strong><p class="small">${match.bio}</p></div>`;item.onclick=()=>openChat(id);matchList.appendChild(item);});}
+function openChat(id){activeChat=id;const match=state.users.find(p=>p.id===id);chatWindow.classList.remove('hidden');chatEmpty.classList.add('hidden');chatHeader.innerHTML=`<img src="${match.photo}" alt="${match.name}"/><div><strong>${match.name}</strong><p class="small">${match.online?'Online':'Offline'}</p></div>`;renderMessages();}
+function renderMessages(){const key=[state.current.id,activeChat].sort().join('-');const messages=state.chats[key]||[];chatBody.innerHTML='';messages.forEach(m=>{const msg=document.createElement('div');msg.className='message '+(m.sender===state.current.id?'outgoing':'incoming');msg.textContent=m.text;chatBody.appendChild(msg);});chatBody.scrollTop=chatBody.scrollHeight;}
+function sendMessage(){const text=chatInput.value.trim();if(!text||!activeChat) return;const key=[state.current.id,activeChat].sort().join('-');state.chats[key]=state.chats[key]||[];state.chats[key].push({sender:state.current.id,text});save();chatInput.value='';renderMessages();}
+function renderProfile(){profileAvatar.src=state.current.photo;profileName.textContent=state.current.name;profileEmail.textContent=`${state.current.email}`;nameInput.value=state.current.name;bioInput.value=state.current.bio;interestsInput.value=state.current.interests.join(', ');} 
+function saveProfile(){state.current.name=nameInput.value||state.current.name;state.current.bio=bioInput.value||state.current.bio;state.current.interests=interestsInput.value.split(',').map(s=>s.trim()).filter(Boolean);save();renderProfile();renderSuggestions();}
+function toggleAlarm(){state.alarm=!state.alarm;save();updateStatus();renderAlerts();}
+function triggerAlarm(){if(!state.alarm){state.notifications.push({title:'Alarm Off',message:'Turn on the alarm to receive fun alerts.'});} else {const matches=state.current.matches.map(id=>state.users.find(p=>p.id===id));const pick=matches.length?matches[Math.floor(Math.random()*matches.length)]:null;state.notifications.push({title:'Love Alarm!',message:pick?`${pick.name} is thinking of you.`:'No one has rung your alarm yet.'});}save();renderAlerts();}
+function login(email,password,name,signup){if(signup){if(state.users.some(u=>u.email===email)) return false;const id=email.split('@')[0]+Math.floor(Math.random()*1000);const user={id,name,email,photo:'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=200&q=80',bio:'Romantic journey starter.',interests:['Drama','Music'],online:true,swipes:{},matches:[],password};state.users.push(user);state.current=user;save();return true;} const user=state.users.find(u=>u.email===email&&u.password===password);if(user){state.current=user;save();return true;} return false;}
+function showAuth(signup=false){authModal.style.display='grid';authName.classList.toggle('hidden',!signup);authSubmit.textContent=signup?'Sign Up':'Login';switchBtn.textContent=signup?'Back to login':'Create account';}
+function hideAuth(){authModal.style.display='none';}
+authSubmit.onclick=()=>{const email=authEmail.value.trim();const password=authPassword.value.trim();const name=authName.value.trim();if(!login(email,password,name,authName.classList.contains('hidden')===false)){alert('Login failed or email exists.');return;}hideAuth();initialize();};
+switchBtn.onclick=()=>{const signup=authName.classList.contains('hidden');showAuth(signup);};
+document.getElementById('logoutBtn').onclick=()=>{state.current=null;save();showAuth(false);};
+document.getElementById('alarmToggle').onclick=toggleAlarm;
+document.getElementById('triggerAlarm').onclick=triggerAlarm;
+document.getElementById('skipBtn').onclick=()=>{const card=document.querySelector('#cardStack .card:last-child');if(card)swipe(card.dataset.id,false);};
+document.getElementById('likeBtn').onclick=()=>{const card=document.querySelector('#cardStack .card:last-child');if(card)swipe(card.dataset.id,true);};
+document.getElementById('sendBtn').onclick=sendMessage;
+document.querySelectorAll('.nav button[data-view]').forEach(btn=>btn.onclick=()=>setView(btn.dataset.view));
+document.getElementById('saveProfileBtn').onclick=saveProfile;
+function initialize(){if(!state.current){showAuth(false);return;}hideAuth();updateStatus();renderAlerts();renderSuggestions();renderCards();renderProfile();renderMatches();setView('home');}
+initialize();
+</script>
+</body>
+</html>
